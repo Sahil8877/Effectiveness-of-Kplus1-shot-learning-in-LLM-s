@@ -94,7 +94,7 @@ I started from a codebase that could call the language model and run question an
 | `utility_tools.py` | Turns scores into utility values | New |
 | `eval_results/` | Early analysis notebooks and charts | New |
 
-Compare each file with its starting point to see what changed. This repository holds the code up to December 2024. The final analysis behind the dissertation figures came later and is not included here.
+The other Python scripts come from the starting codebase. Compare each file with its starting point to see what changed. This repository holds the code up to December 2024. The final analysis behind the dissertation figures came later and is not included here.
 
 ## Running it
 
