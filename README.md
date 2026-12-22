@@ -34,19 +34,30 @@ MonoT5 gave a bigger gain than BM25 at k = 1 on both test sets, which suggests t
 
 ### What the three lines mean
 
-$S(\cdot)$ is the answer score (BERTScore F1) when the model is given that set of documents. $C$ is the full context of $n$ documents $D_1, \dots, D_n$, $C_i$ is its first $i$ documents, and $\varnothing$ means no documents.
+In the formulas below:
+
+- **S** is the answer score (BERTScore F1) when the model is given those documents.
+- **n** is the number of documents in the context.
+- **D<sub>i</sub>** is document number i.
+- **C<sub>i</sub>** is the first i documents, so C<sub>0</sub> means no documents.
 
 **Holistic (HOL):** how much better is the answer with all the documents than with none?
 
-$$HOL = \frac{S(C) - S(\varnothing)}{S(\varnothing)}$$
+<p align="center">
+  <img src="images/formula_holistic.png" width="560" alt="HOL = (S(all documents) - S(no documents)) / S(no documents)">
+</p>
 
 **Additive (ADD):** how much does each added document help, on average?
 
-$$ADD = \frac{1}{n} \sum_{i=1}^{n} \frac{S(C_i) - S(C_{i-1})}{S(C_{i-1})}$$
+<p align="center">
+  <img src="images/formula_additive.png" width="560" alt="ADD = average over i of (S(C_i) - S(C_i-1)) / S(C_i-1)">
+</p>
 
 **Counterfactual (CF):** how much does the score depend on any single document? A positive value means the answer gets worse when a document is removed.
 
-$$CF = \frac{1}{n} \sum_{i=1}^{n} \frac{S(C) - S(C \setminus D_i)}{S(C \setminus D_i)}$$
+<p align="center">
+  <img src="images/formula_counterfactual.png" width="560" alt="CF = average over i of (S(all documents) - S(all except D_i)) / S(all except D_i)">
+</p>
 
 ### Do the three measures agree?
 
