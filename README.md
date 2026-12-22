@@ -26,11 +26,11 @@ How much of the best gain comes from the smallest context (values read from the 
 | Test set | Retriever | Gain at k = 1 | Best gain | Share reached at k = 1 |
 |---|---|:---:|:---:|:---:|
 | TREC DL 2019 | BM25 | 5.4% | 8.9% (k = 8) | 61% |
-| TREC DL 2020 | BM25 | 10.7% | 12.4% (k = 8) | 86% |
-| TREC DL 2019 | MonoT5 | 8.0% | 9.5% (k = 7) | 84% |
-| TREC DL 2020 | MonoT5 | 14.2% | 15.2% (k = 10) | 93% |
+| TREC DL 2020 | BM25 | 10.7% | 12.3% (k = 8) | 87% |
+| TREC DL 2019 | MonoT5 | 8.0% | 9.4% (k = 7) | 85% |
+| TREC DL 2020 | MonoT5 | 14.1% | 15.2% (k = 10) | 93% |
 
-MonoT5 gave a bigger gain than BM25 at k = 1 on both test sets, which shows why ranking quality matters.
+MonoT5 gave a bigger gain than BM25 at k = 1 on both test sets, which suggests that ranking quality matters.
 
 ### What the three lines mean
 
@@ -75,7 +75,7 @@ HOL and ADD move together closely (correlation of 0.98 or higher), as expected, 
 | Questions | 97 in total: 43 from TREC Deep Learning 2019 and 54 from 2020 |
 | Documents | MS MARCO passages |
 | Retrieval | BM25, and BM25 results re-ranked with MonoT5 |
-| Context size (k) | 1 to 10, compared with no documents |
+| Context size (k) | 1 to 10, each compared with no documents |
 | Answer score | BERTScore F1 against passages judged relevant |
 
 <p align="center">
@@ -91,7 +91,7 @@ HOL and ADD move together closely (correlation of 0.98 or higher), as expected, 
 
 ## What I built
 
-I started from a codebase that could call the language model and run question answering tests. I added the document level utility study on top of it:
+I started from a codebase that could call the language model and run question answering tests. I added the document-level utility study on top of it:
 
 | File | What it does |
 |---|---|
@@ -111,15 +111,17 @@ You need Python with `llama-cpp-python`, `torch`, `pandas`, `evaluate` and `bert
 Generate answers:
 
 ```bash
-python rag-random_kplus1shot_prompt1.py 3 1 5 10 0 0.3 19 mt5
+python rag-random_kplus1shot_prompt1.py 3 1 5 10 0 0.3 19 bm25
 ```
 
-The arguments are: documents per prompt minus one (`3` means 4 documents), step, model calls per question, documents from the top, documents from the end, temperature, dataset (`19` or `20`) and retriever (`bm25` or `mt5`, default `bm25`).
+The arguments are: documents per prompt minus one (`3` means 4 documents), step, model calls per question, documents from the top, documents from the end, temperature, dataset (`19` or `20`) and retriever.
+
+This version of the script always reads the BM25 rankings, so use `bm25`. It also stops adding documents at 300 words, which is about 5 passages. To test larger contexts, raise `max_tokens` in the script.
 
 Score them, after creating an `eval_results` folder if it is missing:
 
 ```bash
-python kplus1_evaluation_result_full_new_prompt.py 3 5 19 10 0 _prompt1 mt5
+python kplus1_evaluation_result_full_new_prompt.py 3 5 19 10 0 _prompt1 bm25
 ```
 
 The arguments are: documents per prompt minus one, model calls per question, dataset, documents from the top, documents from the end, file suffix and retriever.
