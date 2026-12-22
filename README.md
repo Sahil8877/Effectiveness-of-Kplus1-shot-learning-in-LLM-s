@@ -81,15 +81,20 @@ HOL and ADD move together closely (correlation of 0.98 or higher). CF is only we
 - The results cover one model and two test sets.
 - The notebooks in `eval_results` are early experiments. They are not the source of the final figures above.
 
-## Main files
+## What I built
 
-| File | Purpose |
-|---|---|
-| `rag-random_kplus1shot_prompt1.py` | Generates answers with no documents, with all documents, and with one removed |
-| `kplus1_evaluation_result_full_new_prompt.py` | Scores the answers with BERTScore |
-| `utility_tools.py` | Turns scores into utility values |
-| `res/` | Ranked documents from each retriever |
-| `eval_results/` | Early analysis notebooks |
+I started from a codebase that could call the language model and run question answering tests. I added the document level utility study on top of it:
+
+| File | What it does | Starting point |
+|---|---|---|
+| `rag-random_kplus1shot_prompt1.py` | Generates answers with no documents, with all documents, and with each document removed in turn | `rag-random_kshot_prompt1.py` |
+| `kplus1_evaluation_result_full_new_prompt.py` | Scores every version of the answer with BERTScore | `evaluation_result_full_new_prompt.py` |
+| `compose_prompts_kplus1.py` | Builds the prompts for each version | `compose_prompts.py` |
+| `kplus1_prompt1_tools.py` | Loads the data and prepares the context | `prompt1_tools.py` |
+| `utility_tools.py` | Turns scores into utility values | New |
+| `eval_results/` | Early analysis notebooks and charts | New |
+
+Compare each file with its starting point to see what changed. This repository holds the code up to December 2024. The final analysis behind the dissertation figures came later and is not included here.
 
 ## Running it
 
@@ -116,4 +121,4 @@ The arguments are: documents per prompt minus one, model calls per question, dat
 
 ## Credit
 
-This dissertation extends the research and RAG codebase of Fangzheng Tian, a PhD researcher at the time, whose support is acknowledged in the dissertation. My work was the document level utility study described above. It was supervised by Dr Debasis Ganguly at the University of Glasgow.
+The starting codebase came from the research of Fangzheng Tian, a PhD researcher at the time, whose support is acknowledged in the dissertation. The dissertation was supervised by Dr Debasis Ganguly at the University of Glasgow.
