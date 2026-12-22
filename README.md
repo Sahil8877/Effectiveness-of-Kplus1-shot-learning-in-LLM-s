@@ -116,4 +116,4 @@ The arguments are: documents per prompt minus one, model calls per question, dat
 
 ## Credit
 
-This project extends an existing RAG codebase written by another student. My work was the document level utility study described above.
+This dissertation extends the research and RAG codebase of Fangzheng Tian, a PhD researcher at the time, whose support is acknowledged in the dissertation. My work was the document level utility study described above. It was supervised by Dr Debasis Ganguly at the University of Glasgow.
