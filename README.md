@@ -8,45 +8,53 @@ Retrieval Augmented Generation (RAG) gives a language model documents to read be
 ## What I found
 
 1. **Documents help.** Giving Llama 3 retrieved documents improved its average answer score by about 5 to 15% compared with giving it none.
-2. **The first document does most of the work.** One document alone gave about 60 to 90% of the best improvement seen.
+2. **The first few documents do most of the work.** The smallest context tested already gave about 60 to 90% of the best improvement seen.
 3. **More is not always better.** Gains level off after about 5 to 7 documents.
 4. **Many documents are redundant.** Once several documents are present, removing any one of them usually changes the answer score very little.
 
-In practice, putting the best document first matters more than adding a long list of documents.
+In practice, putting the best documents first matters more than adding a long list of documents.
 
 ## The results
 
 <p align="center">
   <img src="images/figure_5_1_document_utility.png" width="850" alt="Four line charts of average utility for 1 to 10 documents, by retriever and test set">
-  <br><em>Figure 5.1. <code>k</code> is the number of documents given to the model. A utility of 0.10 means a 10% higher answer score.</em>
+  <br><em>Figure 5.1. <code>k</code> is the context size. A utility of 0.10 means a 10% higher answer score.</em>
 </p>
 
-How much of the best gain comes from the first document (values read from the chart, so approximate):
+How much of the best gain comes from the smallest context (values read from the chart, so approximate):
 
-| Test set | Retriever | Gain with 1 document | Best gain | Share from the first document |
+| Test set | Retriever | Gain at k = 1 | Best gain | Share reached at k = 1 |
 |---|---|:---:|:---:|:---:|
-| TREC DL 2019 | BM25 | 5.4% | 8.9% (8 documents) | 61% |
-| TREC DL 2020 | BM25 | 10.7% | 12.4% (8 documents) | 86% |
-| TREC DL 2019 | MonoT5 | 8.0% | 9.5% (7 documents) | 84% |
-| TREC DL 2020 | MonoT5 | 14.2% | 15.2% (10 documents) | 93% |
+| TREC DL 2019 | BM25 | 5.4% | 8.9% (k = 8) | 61% |
+| TREC DL 2020 | BM25 | 10.7% | 12.4% (k = 8) | 86% |
+| TREC DL 2019 | MonoT5 | 8.0% | 9.5% (k = 7) | 84% |
+| TREC DL 2020 | MonoT5 | 14.2% | 15.2% (k = 10) | 93% |
 
-MonoT5 gave a bigger gain than BM25 from the first document on both test sets, which shows why ranking quality matters.
+MonoT5 gave a bigger gain than BM25 at k = 1 on both test sets, which shows why ranking quality matters.
 
 ### What the three lines mean
 
-| Line | Question it answers |
-|---|---|
-| HOL (holistic) | How much better is the answer with all `k` documents than with none? |
-| ADD (additive) | How much does each added document help, on average? |
-| CF (counterfactual) | How much does the score depend on any single document? |
+$S(\cdot)$ is the answer score (BERTScore F1) when the model is given that set of documents. $C$ is the full context of $n$ documents $D_1, \dots, D_n$, $C_i$ is its first $i$ documents, and $\varnothing$ means no documents.
+
+**Holistic (HOL):** how much better is the answer with all the documents than with none?
+
+$$HOL = \frac{S(C) - S(\varnothing)}{S(\varnothing)}$$
+
+**Additive (ADD):** how much does each added document help, on average?
+
+$$ADD = \frac{1}{n} \sum_{i=1}^{n} \frac{S(C_i) - S(C_{i-1})}{S(C_{i-1})}$$
+
+**Counterfactual (CF):** how much does the score depend on any single document? A positive value means the answer gets worse when a document is removed.
+
+$$CF = \frac{1}{n} \sum_{i=1}^{n} \frac{S(C) - S(C \setminus D_i)}{S(C \setminus D_i)}$$
 
 ### Do the three measures agree?
 
-HOL and ADD move together closely (correlation of 0.98 or higher). CF is only weakly to moderately related to either, so an overall gain can hide documents that add nothing.
+HOL and ADD move together closely (correlation of 0.98 or higher), as expected, because the added gains build up to the overall gain. CF is only weakly to moderately related to either, so an overall gain can hide documents that add nothing.
 
 <p align="center">
   <img src="images/figures_5_2_5_3_scatter.png" width="850" alt="Two scatter plots: overall gain against added documents in a tight line, and against removing one document in a loose cloud">
-  <br><em>From Figures 5.2 and 5.3: TREC DL 2019 with BM25 and 5 documents.</em>
+  <br><em>From Figures 5.2 and 5.3: TREC DL 2019 with BM25 at k = 5.</em>
 </p>
 
 <p align="center">
@@ -67,7 +75,7 @@ HOL and ADD move together closely (correlation of 0.98 or higher). CF is only we
 | Questions | 97 in total: 43 from TREC Deep Learning 2019 and 54 from 2020 |
 | Documents | MS MARCO passages |
 | Retrieval | BM25, and BM25 results re-ranked with MonoT5 |
-| Documents per question | 0 to 10 |
+| Context size (k) | 1 to 10, compared with no documents |
 | Answer score | BERTScore F1 against passages judged relevant |
 
 <p align="center">
@@ -85,18 +93,13 @@ HOL and ADD move together closely (correlation of 0.98 or higher). CF is only we
 
 I started from a codebase that could call the language model and run question answering tests. I added the document level utility study on top of it:
 
-| File | What it does | Starting point |
-|---|---|---|
-| `rag-random_kplus1shot_prompt1.py` | Generates answers with no documents, with all documents, and with each document removed in turn | `rag-random_kshot_prompt1.py` |
-| `kplus1_evaluation_result_full_new_prompt.py` | Scores every version of the answer with BERTScore | `evaluation_result_full_new_prompt.py` |
-| `compose_prompts_kplus1.py` | Builds the prompts for each version | `compose_prompts.py` |
-| `kplus1_prompt1_tools.py` | Early helper from the first version, not used by the current scripts | `prompt1_tools.py` |
-| `utility_tools.py` | Turns scores into utility values | New |
-| `eval_results/` | Early analysis notebooks and charts | New |
-
-I also made smaller edits to `llama_tools/llama_tools.py`, `compose_prompts.py`, `prompt1_tools.py`, `rag-random_kshot_prompt1.py`, `evaluation_result.py`, `evaluation_result_full_new_prompt.py` and `res/analyse_bm25_res_dl_19.py`. The other Python scripts are unchanged from the starting codebase.
-
-Compare each file with its starting point to see what changed. This repository holds the code up to December 2024. The final analysis behind the dissertation figures came later and is not included here.
+| File | What it does |
+|---|---|
+| `rag-random_kplus1shot_prompt1.py` | Generates answers with no documents, with all documents, and with each document removed in turn |
+| `kplus1_evaluation_result_full_new_prompt.py` | Scores every version of the answer with BERTScore |
+| `compose_prompts_kplus1.py` | Builds the prompts for each version |
+| `utility_tools.py` | Turns scores into utility values |
+| `eval_results/` | Early analysis notebooks and charts |
 
 ## Running it
 
