@@ -90,11 +90,13 @@ I started from a codebase that could call the language model and run question an
 | `rag-random_kplus1shot_prompt1.py` | Generates answers with no documents, with all documents, and with each document removed in turn | `rag-random_kshot_prompt1.py` |
 | `kplus1_evaluation_result_full_new_prompt.py` | Scores every version of the answer with BERTScore | `evaluation_result_full_new_prompt.py` |
 | `compose_prompts_kplus1.py` | Builds the prompts for each version | `compose_prompts.py` |
-| `kplus1_prompt1_tools.py` | Loads the data and prepares the context | `prompt1_tools.py` |
+| `kplus1_prompt1_tools.py` | Early helper from the first version, not used by the current scripts | `prompt1_tools.py` |
 | `utility_tools.py` | Turns scores into utility values | New |
 | `eval_results/` | Early analysis notebooks and charts | New |
 
-The other Python scripts come from the starting codebase. Compare each file with its starting point to see what changed. This repository holds the code up to December 2024. The final analysis behind the dissertation figures came later and is not included here.
+I also made smaller edits to `llama_tools/llama_tools.py`, `compose_prompts.py`, `prompt1_tools.py`, `rag-random_kshot_prompt1.py`, `evaluation_result.py`, `evaluation_result_full_new_prompt.py` and `res/analyse_bm25_res_dl_19.py`. The other Python scripts are unchanged from the starting codebase.
+
+Compare each file with its starting point to see what changed. This repository holds the code up to December 2024. The final analysis behind the dissertation figures came later and is not included here.
 
 ## Running it
 
